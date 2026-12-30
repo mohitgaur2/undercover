@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { get, type Claim, type ClaimHistory, type Policy } from "./api";
 import { DecisionPanel } from "./DecisionPanel";
 import { date, money, words } from "./format";
+import { unsettled, usePoll } from "./poll";
+import { SignOff } from "./SignOff";
 import { StatusBadge } from "./StatusBadge";
+import { Steps } from "./Steps";
 
 function PolicyPanel({ policy }: Readonly<{ policy: Policy }>) {
   return (
@@ -104,20 +107,27 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
   const [policy, setPolicy] = useState<Policy>();
   const [history, setHistory] = useState<ClaimHistory>();
   const [error, setError] = useState<string>();
+  const tick = usePoll(claim !== undefined && unsettled(claim.status));
+  const policyId = claim?.policy_id;
+  const customerId = claim?.customer_id;
 
   useEffect(() => {
+    get<Claim>(`/claims/${claimId}`).then(setClaim, (e: unknown) => {
+      setError(String(e));
+    });
+  }, [claimId, tick]);
+
+  useEffect(() => {
+    if (!policyId || !customerId) return;
     const fail = (e: unknown) => {
       setError(String(e));
     };
-    get<Claim>(`/claims/${claimId}`).then((loaded) => {
-      setClaim(loaded);
-      get<Policy>(`/policies/${loaded.policy_id}`).then(setPolicy, fail);
-      get<ClaimHistory>(`/customers/${loaded.customer_id}/history`).then(
-        setHistory,
-        fail,
-      );
-    }, fail);
-  }, [claimId]);
+    get<Policy>(`/policies/${policyId}`).then(setPolicy, fail);
+    get<ClaimHistory>(`/customers/${customerId}/history`).then(
+      setHistory,
+      fail,
+    );
+  }, [policyId, customerId]);
 
   if (error)
     return (
@@ -141,10 +151,14 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
       <p className="summary">{claim.summary}</p>
       <div className="columns">
         <div>
+          {claim.status === "awaiting_signoff" && (
+            <SignOff claim={claim} onSignedOff={setClaim} />
+          )}
           <DecisionPanel claim={claim} />
           <ClaimDetails claim={claim} />
         </div>
         <div>
+          <Steps steps={claim.steps} />
           {policy && <PolicyPanel policy={policy} />}
           {history && <HistoryPanel history={history} />}
         </div>

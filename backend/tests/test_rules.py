@@ -46,6 +46,7 @@ def test_add_step(client):
     assert response.json()["kind"] == "tool_call"
     steps = client.get("/api/claims/CLM-1001").json()["steps"]
     assert [s["text"] for s in steps] == ["get_claim(CLM-1001)"]
+    assert steps[0]["step_id"] == response.json()["step_id"]
     bad = client.post("/api/claims/CLM-1001/steps", json={"kind": "x", "text": "y"})
     assert bad.status_code == 422
     missing = client.post(

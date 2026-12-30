@@ -154,17 +154,17 @@ Build the read side of the dashboard to the brand.
 
 Add what the team needs while the agent works.
 
-- Steps on the claim screen, in order, labeled by kind. The claim screen polls every two seconds while the claim is `in_progress`, and the queue screen polls while any claim is
+- Steps on the claim screen, in order, labeled by kind. The claim screen polls every two seconds while the claim is `waiting` or `in_progress`, so it notices when the agent starts, and the queue screen polls while any claim is
 - For a claim in `awaiting_signoff`: a notice that the payment waits for a handler, a handler picker from `list_handlers`, and a Sign off button that calls `sign_off_claim` and refreshes
 - An instructions screen (`#/instructions`) showing the agent's instructions read-only, linked from the header
 
 ### Success criteria
 
-- [ ] Vitest tests cover the steps list, polling stopping once the claim leaves `in_progress`, sign-off and the instructions screen, with coverage still at least 80%
-- [ ] In the browser: while `uv run -m agent CLM-1002` runs, the claim screen shows steps appearing without a reload and the state moving from In progress to its outcome
-- [ ] For a claim made `awaiting_signoff` through the API, the dashboard shows the notice and, after signing off as Dana Whitfield, shows Decided and the payment
-- [ ] `#/instructions` shows the same text as `GET /api/agent/instructions`, with no way to edit it
-- [ ] `npm run check:ts` passes
+- [x] Vitest tests cover the steps list, polling stopping once the claim leaves `in_progress`, sign-off and the instructions screen, with coverage still at least 80%
+- [x] In the browser: while `uv run -m agent CLM-1002` runs, the claim screen shows steps appearing without a reload and the state moving from In progress to its outcome. Run with `MODEL_NAME=openrouter/free`, as the OpenRouter credit had run out: it approved $580.00 and paid it
+- [x] For a claim made `awaiting_signoff` through the API, the dashboard shows the notice and, after signing off as Dana Whitfield, shows Decided and the payment
+- [x] `#/instructions` shows the same text as `GET /api/agent/instructions`, with no way to edit it
+- [x] `npm run check:ts` passes
 
 ## Phase 6: End to end
 

@@ -38,6 +38,7 @@ export interface Payment {
 }
 
 export interface Step {
+  step_id: number;
   kind: "tool_call" | "tool_result" | "reply" | "error";
   text: string;
   created_at: string;

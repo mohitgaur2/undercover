@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { get, type ClaimSummary, type Status } from "./api";
 import { STATUS_LABELS, date, money, words } from "./format";
+import { unsettled, usePoll } from "./poll";
 import { StatusBadge } from "./StatusBadge";
 
 const STATUSES: Status[] = [
@@ -13,12 +14,13 @@ const STATUSES: Status[] = [
 export function Queue() {
   const [claims, setClaims] = useState<ClaimSummary[]>();
   const [error, setError] = useState<string>();
+  const tick = usePoll(claims?.some((c) => unsettled(c.status)) ?? false);
 
   useEffect(() => {
     get<ClaimSummary[]>("/claims").then(setClaims, (e: unknown) => {
       setError(String(e));
     });
-  }, []);
+  }, [tick]);
 
   if (error) return <p className="panel">Can't load the queue: {error}</p>;
   if (!claims) return <p>Loading the queue</p>;

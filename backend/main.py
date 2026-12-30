@@ -65,7 +65,8 @@ def payment_of(conn: sqlite3.Connection, claim_id: str) -> dict[str, Any] | None
 
 def claim_view(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
     steps = conn.execute(
-        "SELECT kind, text, created_at FROM steps WHERE claim_id = ? ORDER BY step_id",
+        "SELECT step_id, kind, text, created_at FROM steps"
+        " WHERE claim_id = ? ORDER BY step_id",
         (row["claim_id"],),
     ).fetchall()
     return {
@@ -218,16 +219,21 @@ def release_claim(claim_id: str, conn: Database) -> dict[str, Any]:
 
 
 @app.post("/api/claims/{claim_id}/steps", operation_id="add_step")
-def add_step(claim_id: str, step: Step, conn: Database) -> dict[str, str]:
+def add_step(claim_id: str, step: Step, conn: Database) -> dict[str, Any]:
     """Record one step the agent took on a claim."""
     find(conn, "claims", "claim_id", claim_id)
     created_at = now()
-    conn.execute(
+    cursor = conn.execute(
         "INSERT INTO steps (claim_id, kind, text, created_at) VALUES (?, ?, ?, ?)",
         (claim_id, step.kind, step.text, created_at),
     )
     conn.commit()
-    return {"kind": step.kind, "text": step.text, "created_at": created_at}
+    return {
+        "step_id": cursor.lastrowid,
+        "kind": step.kind,
+        "text": step.text,
+        "created_at": created_at,
+    }
 
 
 @app.post("/api/claims/{claim_id}/decision", operation_id="decide_claim")

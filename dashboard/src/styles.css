@@ -282,6 +282,106 @@ dd {
   color: var(--saffron-text);
 }
 
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  column-gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.step-kind {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.step-time {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.step-text,
+.step details {
+  grid-column: 1 / -1;
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.step-tool_call .step-kind {
+  color: var(--link);
+}
+
+.step-reply .step-kind {
+  color: var(--sea-green-text);
+}
+
+.step-error .step-kind,
+.error {
+  color: var(--raspberry);
+}
+
+.step summary {
+  cursor: pointer;
+}
+
+.step-result,
+.instructions {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+
+.step-result {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.instructions {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.signoff {
+  background: var(--lavender);
+  color: var(--midnight);
+}
+
+.signoff-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+select,
+button {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  background: var(--midnight);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 @media (max-width: 800px) {
   .columns,
   .counts {

@@ -7,20 +7,16 @@ export function SignOff({
   onSignedOff,
 }: Readonly<{ claim: Claim; onSignedOff: (claim: Claim) => void }>) {
   const [handlers, setHandlers] = useState<Handler[]>([]);
-  const [handlerId, setHandlerId] = useState("");
+  const [chosen, setChosen] = useState("");
   const [error, setError] = useState<string>();
 
   useEffect(() => {
-    get<Handler[]>("/handlers").then(
-      (loaded) => {
-        setHandlers(loaded);
-        setHandlerId(loaded[0]?.handler_id ?? "");
-      },
-      (e: unknown) => {
-        setError(String(e));
-      },
-    );
+    get<Handler[]>("/handlers").then(setHandlers, (e: unknown) => {
+      setError(String(e));
+    });
   }, []);
+
+  const handlerId = chosen || (handlers[0]?.handler_id ?? "");
 
   const signOff = () => {
     post<Claim>(`/claims/${claim.claim_id}/sign-off`, {
@@ -45,7 +41,7 @@ export function SignOff({
           <select
             value={handlerId}
             onChange={(e) => {
-              setHandlerId(e.target.value);
+              setChosen(e.target.value);
             }}
           >
             {handlers.map((h) => (

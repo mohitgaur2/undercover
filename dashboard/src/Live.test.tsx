@@ -5,6 +5,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import type { Claim, Handler } from "./api";
@@ -178,6 +179,42 @@ it("signs off a payout over the limit", async () => {
     await screen.findByText(/signed off by Marcus Oyelaran/),
   ).toBeDefined();
   expect(screen.queryByText(/waits until a handler signs off/)).toBeNull();
+  const post = fetch.mock.calls.find(([, init]) => init?.method === "POST");
+  expect(post?.[1]?.body).toBe('{"handler_id":"HND-02"}');
+});
+
+it("keeps the handler chosen when the handlers load again", async () => {
+  window.location.hash = "#/claims/CLM-1003";
+  let resolveSecond: ((value: Response) => void) | undefined;
+  const fetch = stubClaim(OVER_LIMIT, {
+    "GET /api/handlers": HANDLERS,
+    "POST /api/claims/CLM-1003/sign-off": OVER_LIMIT,
+  });
+  const stubbed = fetch.getMockImplementation();
+  let handlerCalls = 0;
+  fetch.mockImplementation((url: string, init?: RequestInit) => {
+    if (url === "/api/handlers" && ++handlerCalls === 2) {
+      return new Promise<Response>((resolve) => {
+        resolveSecond = resolve;
+      });
+    }
+    return stubbed ? stubbed(url, init) : Promise.reject(new Error("no stub"));
+  });
+  render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+  await screen.findByRole("option", { name: /Marcus Oyelaran/ });
+  fireEvent.change(screen.getByLabelText("Handler"), {
+    target: { value: "HND-02" },
+  });
+  await act(async () => {
+    resolveSecond?.(new Response(JSON.stringify(HANDLERS)));
+    await Promise.resolve();
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Sign off and pay" }));
+  await screen.findByRole("button", { name: "Sign off and pay" });
   const post = fetch.mock.calls.find(([, init]) => init?.method === "POST");
   expect(post?.[1]?.body).toBe('{"handler_id":"HND-02"}');
 });

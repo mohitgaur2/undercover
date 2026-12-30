@@ -178,12 +178,12 @@ Prove the whole product works together and write it up.
 
 ### Success criteria
 
-- [ ] `npm run e2e` passes, and the database behind `npm run dev` is unchanged afterwards
-- [ ] `uv run -m agent` works all 25 claims, and none is left `in_progress`. Any claim the agent failed on is back in `waiting`, is named in the summary, and runs again with `uv run -m agent <claim id>`
-- [ ] Every claim approved over $1,000 is `awaiting_signoff` with no payment, even where the agent tried to pay
-- [ ] In the browser, the queue shows the counts from the run, and a decided claim shows its reasons and section
-- [ ] `docs/STATUS.md` lists every command, each one checked
-- [ ] `npm run check` passes in full
+- [x] `npm run e2e` passes, and the database behind `npm run dev` is unchanged afterwards
+- [ ] `uv run -m agent` works all 25 claims, and none is left `in_progress`. Any claim the agent failed on is back in `waiting`, is named in the summary, and runs again with `uv run -m agent <claim id>`. Not done: the OpenRouter credit ran out, and a run on `openrouter/free` hung on CLM-1004, then was cut short when the database was reseeded under it. These runs led to three fixes: a 120-second model timeout, Ctrl+C putting the claim back to waiting, and any run that ends without a decision counting as failed
+- [ ] Every claim approved over $1,000 is `awaiting_signoff` with no payment, even where the agent tried to pay. Waits on the full run. On the partial run, CLM-1003 was approved at $3,750.00 and left waiting for sign-off, and the backend tests and e2e tests cover the rule
+- [ ] In the browser, the queue shows the counts from the run (waits on the full run), and a decided claim shows its reasons and section
+- [x] `docs/STATUS.md` lists every command, each one checked
+- [x] `npm run check` passes in full
 
 ## Not in the pilot
 

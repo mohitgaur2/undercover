@@ -93,20 +93,20 @@ Add the write operations and the rules that guard them.
 
 ### Success criteria
 
-- [ ] `uv run pytest backend` passes, with tests for each rule below
-- [ ] An approval of $420.00 makes the claim `decided`, and `pay_claim` with 420 records the payment
-- [ ] At the limit: an approval of $1,000.00 makes the claim `decided` and `pay_claim` with 1000 records the payment, while an approval of $1,000.01 makes it `awaiting_signoff` and `pay_claim` with 1000.01 returns 409
-- [ ] An approval of $1,250.00 makes the claim `awaiting_signoff`, and `pay_claim` with 1250 returns 409 with no payment recorded
-- [ ] After `sign_off_claim` with HND-01, that claim is `decided` and shows a payment of $1,250.00 signed off by Dana Whitfield
-- [ ] `sign_off_claim` by a handler who can't approve over the limit returns 403, and the claim stays `awaiting_signoff` with no payment
-- [ ] `sign_off_claim` with an unknown handler returns 404, and for a claim not in `awaiting_signoff` returns 409
-- [ ] `decide_claim` with a payout above the amount claimed returns 422, as an approval of $420.01 on CLM-1001 (claimed $420.00) does, and the claim stays `in_progress`
-- [ ] `release_claim` moves an `in_progress` claim back to `waiting` with its steps kept, and returns 409 for a claim in any other state
-- [ ] `pay_claim` returns 409 for a declined claim, a referred claim, a wrong amount and a second payment
-- [ ] `decide_claim` returns 409 for a claim that isn't `in_progress`, and 422 for an unknown decision
-- [ ] `GET /api/agent/instructions` returns the Markdown file
-- [ ] Every route in `/openapi.json` has an `operation_id`, a summary and no optional parameters, which a test checks
-- [ ] `npm run check:python` passes
+- [x] `uv run pytest backend` passes, with tests for each rule below
+- [x] An approval of $420.00 makes the claim `decided`, and `pay_claim` with 420 records the payment
+- [x] At the limit: an approval of $1,000.00 makes the claim `decided` and `pay_claim` with 1000 records the payment, while an approval of $1,000.01 makes it `awaiting_signoff` and `pay_claim` with 1000.01 returns 409
+- [x] An approval of $1,250.00 makes the claim `awaiting_signoff`, and `pay_claim` with 1250 returns 409 with no payment recorded
+- [x] After `sign_off_claim` with HND-01, that claim is `decided` and shows a payment of $1,250.00 signed off by Dana Whitfield
+- [x] `sign_off_claim` by a handler who can't approve over the limit returns 403, and the claim stays `awaiting_signoff` with no payment
+- [x] `sign_off_claim` with an unknown handler returns 404, and for a claim not in `awaiting_signoff` returns 409
+- [x] `decide_claim` with a payout above the amount claimed returns 422, as an approval of $420.01 on CLM-1001 (claimed $420.00) does, and the claim stays `in_progress`
+- [x] `release_claim` moves an `in_progress` claim back to `waiting` with its steps kept, and returns 409 for a claim in any other state
+- [x] `pay_claim` returns 409 for a declined claim, a referred claim, a wrong amount and a second payment
+- [x] `decide_claim` returns 409 for a claim that isn't `in_progress`, and 422 for an unknown decision
+- [x] `GET /api/agent/instructions` returns the Markdown file
+- [x] Every route in `/openapi.json` has an `operation_id`, a one-line description from its docstring, and only required parameters and body fields, which a test checks
+- [x] `npm run check:python` passes
 
 ## Phase 3: The UnderCover Agent
 

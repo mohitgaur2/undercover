@@ -70,14 +70,14 @@ Build the database and the read-only half of the API.
 
 ### Success criteria
 
-- [ ] `uv run pytest backend` passes, with tests for every route and for a 404
-- [ ] `uv run -m backend.seed` creates `backend/undercover.db` with 25 claims, 50 policies, 49 customers and 3 handlers
-- [ ] `GET /api/claims` returns 25 claims from CLM-1001 to CLM-1025, all `waiting`
-- [ ] `GET /api/policies/POL-2001` returns plan `premium` with `trip_delay_max` 800 and `deductible` 50
-- [ ] `GET /api/customers/CUS-3001/history` returns CLM-0412, with no email, phone, address or date of birth
-- [ ] `GET /api/claims/CLM-9999` returns 404
-- [ ] A test confirms that seeding reads nothing under `data/evals/` and that no response holds a field from the evaluation files
-- [ ] `npm run check:python` passes
+- [x] `uv run pytest backend` passes, with tests for every route and for a 404
+- [x] `uv run -m backend.seed` creates `backend/undercover.db` with 25 claims, 50 policies, 49 customers and 3 handlers
+- [x] `GET /api/claims` returns 25 claims from CLM-1001 to CLM-1025, all `waiting`
+- [x] `GET /api/policies/POL-2001` returns plan `premium` with `trip_delay_max` 800 and `deductible` 50
+- [x] `GET /api/customers/CUS-3001/history` returns CLM-0412, with no email, phone, address or date of birth
+- [x] `GET /api/claims/CLM-9999` returns 404
+- [x] A test confirms that seeding and the read routes open nothing under `data/evals/`, and that no response holds a field that only the evaluation files carry (as `data/README.md` lists them)
+- [x] `npm run check:python` passes
 
 ## Phase 2: The backend's rules
 

@@ -143,12 +143,12 @@ Build the read side of the dashboard to the brand.
 
 ### Success criteria
 
-- [ ] `npx vitest run --root dashboard --coverage` passes with at least 80% coverage
-- [ ] In the browser, with the Playwright MCP server, `http://localhost:5173` shows the 25 claims with a count for each state
-- [ ] Opening CLM-1001 shows Maya Patel's story, three items totaling $420.00, the four documents and the Premium plan
-- [ ] After the Phase 3 run, CLM-1001 shows the agent's decision, payout, reasons and policy section
-- [ ] Money shows as $1,250.00 and ids in JetBrains Mono, and the page reads well in light and dark mode
-- [ ] `npm run check:ts` passes
+- [x] `npx vitest run --root dashboard --coverage` passes with at least 80% coverage
+- [x] In the browser, with the Playwright MCP server, `http://localhost:5173` shows the 25 claims with a count for each state
+- [x] Opening CLM-1001 shows Maya Patel's story, three items totaling $420.00, the four documents and the Premium plan
+- [x] After the Phase 3 run, CLM-1001 shows the agent's decision, payout, reasons and policy section
+- [x] Money shows as $1,250.00 and ids in JetBrains Mono, and the page reads well in light and dark mode
+- [x] `npm run check:ts` passes
 
 ## Phase 5: The dashboard, live steps, sign-off and instructions
 

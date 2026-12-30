@@ -18,6 +18,7 @@ load_dotenv(override=True)
 BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
+MODEL_TIMEOUT_SECONDS = 120
 
 
 class RunFailed(Exception):
@@ -117,6 +118,7 @@ def model() -> ChatOpenAI:
         base_url=OPENROUTER_BASE_URL,
         api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
         reasoning_effort=None if name else "low",
+        timeout=MODEL_TIMEOUT_SECONDS,
     )
 
 
@@ -145,14 +147,24 @@ def record(client: httpx.Client, claim_id: str, update: dict[str, Any]) -> None:
                 ).raise_for_status()
 
 
-def stop(client: httpx.Client, claim_id: str, reason: str) -> NoReturn:
-    """Record why a run went wrong, and put a claim with no decision back to waiting."""
+def stop(client: httpx.Client, claim_id: str, reason: str) -> bool:
+    """Record why a run went wrong, and put a claim with no decision back to waiting.
+
+    Returns whether the claim can be run again.
+    """
     client.post(
         f"/api/claims/{claim_id}/steps", json={"kind": "error", "text": reason}
     ).raise_for_status()
     status = client.get(f"/api/claims/{claim_id}").json()["status"]
-    if status == "in_progress":
-        client.post(f"/api/claims/{claim_id}/release").raise_for_status()
+    if status != "in_progress":
+        return False
+    client.post(f"/api/claims/{claim_id}/release").raise_for_status()
+    return True
+
+
+def fail(client: httpx.Client, claim_id: str, reason: str) -> NoReturn:
+    """Stop the run on a claim and raise RunFailed."""
+    if stop(client, claim_id, reason):
         raise RunFailed(reason, can_retry=True)
     raise RunFailed(f"{reason} The decision on {claim_id} stands.", can_retry=False)
 
@@ -174,9 +186,12 @@ def run(
                 stream_mode="updates",
             ):
                 record(client, claim_id, update)
+        except KeyboardInterrupt:
+            stop(client, claim_id, "The run was interrupted.")
+            raise
         except Exception as error:
-            stop(client, claim_id, f"The run stopped with an error: {error}")
+            fail(client, claim_id, f"The run stopped with an error: {error}")
         claim = client.get(f"/api/claims/{claim_id}").json()
         if claim["status"] == "in_progress":
-            stop(client, claim_id, "The run stopped without a decision.")
+            fail(client, claim_id, "The run stopped without a decision.")
     return claim

@@ -1,3 +1,4 @@
+import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
@@ -167,6 +168,18 @@ def test_an_error_after_the_decision_keeps_the_decision(client, monkeypatch, cap
     assert claim["steps"][-1]["kind"] == "error"
 
 
+def test_an_interrupted_run_puts_the_claim_back(client):
+    def replies():
+        yield calls(("get_claim", {"claim_id": "CLM-1001"}))
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        main.run("CLM-1001", "t1", StubModel(messages=replies()))
+    claim = client.get("/api/claims/CLM-1001").json()
+    assert claim["status"] == "waiting"
+    assert claim["steps"][-1]["text"] == "The run was interrupted."
+
+
 def test_a_claim_that_is_not_waiting_is_reported(client, capsys):
     main.run("CLM-1001", "t1", deciding_model("CLM-1001", "decline", 0, pay=False))
     assert cli.main(["CLM-1001"]) == 1
@@ -200,5 +213,6 @@ def test_model_name(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.delenv("MODEL_NAME", raising=False)
     assert main.model().model_name == "openai/gpt-6-luna"
+    assert main.model().request_timeout == main.MODEL_TIMEOUT_SECONDS
     monkeypatch.setenv("MODEL_NAME", "openrouter/free")
     assert main.model().model_name == "openrouter/free"

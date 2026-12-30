@@ -119,16 +119,17 @@ Rebuild `agent/` around the claims API.
 
 ### Success criteria
 
-- [ ] `uv run pytest agent` passes, with stub-model tests for:
-  - [ ] a claim approved under $1,000 and paid, with its steps recorded
-  - [ ] a claim approved over $1,000 whose payment the backend refuses, which stays in `awaiting_signoff`
-  - [ ] a decline, with no payment
-  - [ ] a stub model that replies without calling `decide_claim`: the claim goes back to `waiting` with a step saying the run stopped without a decision, the command line reports it and exits non-zero, and a second run of the same claim with a model that decides it succeeds
-  - [ ] a stub model that raises an error part way: the same, with the error in the step and in the command line's report, and the queue run going on to the next claim
-  - [ ] the command line working only `waiting` claims, in order
-- [ ] A test confirms the agent's tools are exactly the six above, with no sign-off tool
-- [ ] With `npm run dev:backend` running, `uv run -m agent CLM-1001` calls the real model, and CLM-1001 ends in a decision with a payout, two or three sentences of reasons, a policy section and its steps. This is one live call, costing well under a cent
-- [ ] `npm run check:python` passes
+- [x] `uv run pytest agent` passes, with stub-model tests for:
+  - [x] a claim approved under $1,000 and paid, with its steps recorded
+  - [x] a claim approved over $1,000 whose payment the backend refuses, which stays in `awaiting_signoff`
+  - [x] a decline, with no payment
+  - [x] a stub model that replies without calling `decide_claim`: the claim goes back to `waiting` with a step saying the run stopped without a decision, the command line reports it and exits non-zero, and a second run of the same claim with a model that decides it succeeds
+  - [x] a stub model that raises an error part way: the same, with the error in the step and in the command line's report, and the queue run going on to the next claim
+  - [x] an error after the agent has decided: the decision stands, the error is recorded as a step, and the command line reports it without offering a rerun
+  - [x] the command line working only `waiting` claims, in order
+- [x] A test confirms the agent's tools are exactly the six above, with no sign-off tool
+- [x] With `npm run dev:backend` running, `uv run -m agent CLM-1001` calls the real model, and CLM-1001 ends in a decision with a payout, two or three sentences of reasons, a policy section and its steps. This is one live call, costing well under a cent. Done: the agent approved $420.00 under Section 3, Trip Delay, with two sentences of reasons. OpenRouter then refused the next call for lack of credit, so the run stopped before `pay_claim`, which is what showed that an error after a decision needed its own handling
+- [x] `npm run check:python` passes
 
 ## Phase 4: The dashboard, the queue and each claim
 

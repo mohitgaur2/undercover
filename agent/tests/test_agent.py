@@ -180,6 +180,18 @@ def test_an_interrupted_run_puts_the_claim_back(client):
     assert claim["steps"][-1]["text"] == "The run was interrupted."
 
 
+def test_a_claim_reset_during_the_run_is_reported(client):
+    def replies():
+        yield calls(("get_claim", {"claim_id": "CLM-1001"}))
+        client.post("/api/claims/CLM-1001/release")
+        yield AIMessage(content="Done.")
+
+    with pytest.raises(main.RunFailed) as failure:
+        main.run("CLM-1001", "t1", StubModel(messages=replies()))
+    assert failure.value.can_retry
+    assert client.get("/api/claims/CLM-1001").json()["status"] == "waiting"
+
+
 def test_a_claim_that_is_not_waiting_is_reported(client, capsys):
     main.run("CLM-1001", "t1", deciding_model("CLM-1001", "decline", 0, pay=False))
     assert cli.main(["CLM-1001"]) == 1

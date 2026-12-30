@@ -155,11 +155,10 @@ def stop(client: httpx.Client, claim_id: str, reason: str) -> bool:
     client.post(
         f"/api/claims/{claim_id}/steps", json={"kind": "error", "text": reason}
     ).raise_for_status()
-    status = client.get(f"/api/claims/{claim_id}").json()["status"]
-    if status != "in_progress":
-        return False
-    client.post(f"/api/claims/{claim_id}/release").raise_for_status()
-    return True
+    claim = client.get(f"/api/claims/{claim_id}").json()
+    if claim["status"] == "in_progress":
+        client.post(f"/api/claims/{claim_id}/release").raise_for_status()
+    return claim["decision"] is None
 
 
 def fail(client: httpx.Client, claim_id: str, reason: str) -> NoReturn:
@@ -192,6 +191,6 @@ def run(
         except Exception as error:
             fail(client, claim_id, f"The run stopped with an error: {error}")
         claim = client.get(f"/api/claims/{claim_id}").json()
-        if claim["status"] == "in_progress":
+        if claim["decision"] is None:
             fail(client, claim_id, "The run stopped without a decision.")
     return claim

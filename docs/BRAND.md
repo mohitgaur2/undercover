@@ -10,22 +10,22 @@ From Google Fonts:
 
 ## Colors
 
-- **Primary**: Sea Green `#06D6A0`, Midnight text
-- **Secondary**: Marigold `#FFC145`, Midnight text
-- **Tertiary**: Coral `#F78C6B`, Midnight text
+- **Primary**: Saffron `#FF9933`, Midnight text
+- **Secondary**: Sea Green `#06D6A0`, Midnight text
+- **Tertiary**: Lavender `#B8A1E3`, Midnight text
 - **Information**: Cerulean `#118AB2`, white text
 - **Highlight or alert**: Raspberry `#EF476F`, white text
 - **Ink on light backgrounds**: Midnight `#073B4C`
 - **Ink on dark backgrounds**: Sea Mist `#CDD8DB`
 
-Use Sea Green, Marigold and Coral when three things sit side by side, such as a claim's states or chart series. Add Cerulean fourth and Raspberry fifth.
+Use Saffron, Sea Green and Lavender when three things sit side by side, such as a claim's states or chart series. Add Cerulean fourth and Raspberry fifth.
 
 ## Surfaces
 
 - **Light mode**: page background `#F0F4F5`, white panels and cards
 - **Dark mode**: page background `#04232E`, black panels and cards
 
-Panels are rounded with no outline. Sea Green and Marigold are too bright for small text, so darken them for headings and body text on light backgrounds and lighten them on dark ones.
+Panels are rounded with no outline. Saffron and Sea Green are too bright for small text, so darken them for headings and body text on light backgrounds and lighten them on dark ones.
 
 ## Avoid
 
